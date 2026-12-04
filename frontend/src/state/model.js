@@ -31,3 +31,14 @@ export const eventLabels = {
   'network.web.completed': 'Consulta web completada', 'network.web.failed': 'Consulta web fallida',
   'network.web.cancelled': 'Consulta web cancelada',
 };
+
+const DATABASE_WARNINGS = {
+  root_user: 'MySQL usa el usuario root',
+  empty_password: 'MySQL no tiene contraseña',
+  remote_host: 'MySQL está en otro equipo y viaja sin cifrar',
+};
+
+/** Avisos de la configuración de MySQL que manda el servidor, en palabras para el HUD. */
+export function databaseWarnings(codes) {
+  return (Array.isArray(codes) ? codes : []).filter(code => DATABASE_WARNINGS[code]).map(code => DATABASE_WARNINGS[code]);
+}

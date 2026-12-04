@@ -83,6 +83,27 @@ La cuenta `root` de la plantilla está pensada como punto de partida para prueba
 locales. Si quieres acceder desde otra máquina, revisa autenticación, TLS y
 permisos antes de cambiar el enlace local del servidor.
 
+Thorn avisa al arrancar (en el registro y con «REVISA MYSQL» en el HUD) si usa
+`root`, si no tiene contraseña o si el servidor no es local; nunca registra la
+contraseña. Con XAMPP, los pasos recomendados son:
+
+1. En `C:\xampp\mysql\bin\my.ini`, dentro de `[mysqld]`, activar
+   `bind-address="127.0.0.1"` y reiniciar MySQL desde el panel de XAMPP. Por
+   defecto MariaDB escucha en todas las interfaces de red.
+2. Crear un usuario solo para Thorn, con permisos únicamente sobre su base:
+
+   ```sql
+   CREATE USER 'thorn'@'localhost' IDENTIFIED BY '<una contraseña larga y única>';
+   GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON db_thorn.* TO 'thorn'@'localhost';
+   ```
+
+3. Poner `MYSQL_USER=thorn` y la contraseña en el `.env` privado.
+4. Dar contraseña también a `root`, o dejarlo solo para administración.
+
+El MariaDB 10.4 que trae XAMPP ya no recibe parches de seguridad. En Fedora,
+`sudo dnf install mariadb-server` instala una versión con soporte, y Thorn no
+cambia.
+
 ## Si una clave termina publicada
 
 Lo primero es revocarla y crear otra. Después hay que revisar dónde se utilizó
@@ -98,6 +119,12 @@ saneado para poder investigar el problema.
 La CI usa permisos de lectura, acciones fijadas a commits y pruebas en Windows
 y Linux. Dependabot propone actualizaciones para revisarlas. Los escaneos
 locales comparan también el código con secretos de la instalación, sin mostrarlos.
+
+`pip-audit` revisa todos los archivos de dependencias, incluido el entorno de
+entrenamiento (torch se audita sin su sufijo `+cu126`), y `npm audit` revisa
+el HUD. CodeQL analiza Python, JavaScript y los workflows en cada pull request
+y una vez por semana. Para actualizar el entorno de entrenamiento sin bajar
+gigas de PyTorch: `python tools/lock_train_requirements.py`.
 
 Las protecciones de rama, los reportes privados y la detección de secretos son
 ajustes de GitHub: no se activan por tener este archivo. La

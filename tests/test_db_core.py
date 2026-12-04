@@ -104,3 +104,16 @@ class DatabaseTests(unittest.IsolatedAsyncioTestCase):
             await db_core.cerrar_motor_datos()
         self.pool.terminate.assert_called_once()
         self.assertIsNone(db_core._pool)
+
+
+class DatabaseConfigurationWarningsTests(unittest.TestCase):
+    """La plantilla de XAMPP (root sin contraseña) funciona, pero se avisa."""
+
+    def test_xampp_defaults_are_flagged_without_reading_the_password(self) -> None:
+        from core.memory.db_core import revisar_configuracion
+        self.assertEqual(revisar_configuracion({"host": "localhost", "user": "root", "password": ""}),
+                         ["root_user", "empty_password"])
+        self.assertEqual(revisar_configuracion({"host": "127.0.0.1", "user": "thorn", "password": "x" * 24}), [])
+        self.assertEqual(revisar_configuracion({"host": "[::1]", "user": "thorn", "password": "x" * 24}), [])
+        self.assertEqual(revisar_configuracion({"host": "192.168.1.20", "user": "thorn", "password": "x" * 24}),
+                         ["remote_host"])

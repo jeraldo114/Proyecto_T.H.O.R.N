@@ -87,3 +87,17 @@ jobs:
         run: python -m pip_audit --strict --disable-pip -r requirements-voice.txt
       - name: Check build tool dependencies
         run: python -m pip_audit --strict --disable-pip -r requirements-build.txt
+      # torch viene del indice de PyTorch con sufijo local (+cu126) que pip-audit no
+      # encuentra en PyPI; sin el sufijo se audita la misma version publicada.
+      - name: Check training dependencies
+        shell: bash
+        run: |
+          sed -E 's/\+cu[0-9]+//' requirements-train.txt > "$RUNNER_TEMP/requirements-train-audit.txt"
+          python -m pip_audit --strict --disable-pip --no-deps -r "$RUNNER_TEMP/requirements-train-audit.txt"
+      - name: Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Check HUD dependencies
+        working-directory: frontend
+        run: npm audit --audit-level=low

@@ -156,7 +156,7 @@ class LocalDecider:
         device = "cuda" if torch.cuda.is_available() else "cpu"
         dtype = torch.float16 if device == "cuda" else torch.float32
         self.tokenizer = AutoTokenizer.from_pretrained(adapter or base)
-        model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=dtype)
+        model = AutoModelForCausalLM.from_pretrained(base, dtype=dtype)
         if adapter:
             from peft import PeftModel
             model = PeftModel.from_pretrained(model, adapter).merge_and_unload()

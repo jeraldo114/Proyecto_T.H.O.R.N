@@ -13,6 +13,7 @@ from django.core.handlers.asgi import ASGIRequest
 from django.http import HttpResponse, JsonResponse, StreamingHttpResponse
 from django.views.decorators.http import require_GET, require_POST
 
+from core.memory.db_core import advertencias_configuracion as database_warnings
 from core.services import AssistantServices
 from core.version import RELEASE, MODEL_PROFILE
 from .views import _authenticate, _runtime
@@ -87,7 +88,8 @@ async def capabilities(request: ASGIRequest, services: AssistantServices) -> Jso
     _, scopes = principal(request)
     return JsonResponse({"language": await services.language.probe(), "voice": services.voice.status,
                          'storage': {'encrypted': services.audit.cipher is not None,
-                                     'algorithm': 'AES-256-GCM' if services.audit.cipher else None},
+                                     'algorithm': 'AES-256-GCM' if services.audit.cipher else None,
+                                     'warnings': database_warnings() if services.audit.enabled else []},
                          "microphone": services.microphone.status,
                          "conversation": {"auto_start": services.conversation_auto_start,
                                           "vad": "silero_local", "max_seconds": 15},

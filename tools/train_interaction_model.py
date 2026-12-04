@@ -130,10 +130,10 @@ def main() -> int:
     tokenizer = AutoTokenizer.from_pretrained(args.base)
 
     if args.fusionar:
-        base = AutoModelForCausalLM.from_pretrained(args.base, torch_dtype=dtype)
+        base = AutoModelForCausalLM.from_pretrained(args.base, dtype=dtype)
         merged = PeftModel.from_pretrained(base, args.salida).merge_and_unload()
         target = args.salida.with_name(args.salida.name + "-fusionado")
-        merged.save_pretrained(target, safe_serialization=True)
+        merged.save_pretrained(target)  # transformers 5 solo guarda safetensors
         tokenizer.save_pretrained(target)
         # Ollama 0.40 en Windows no ejecuta safetensors importados (solo con MLX): el
         # siguiente paso es tools/convert_interaction_gguf.py.
@@ -145,7 +145,7 @@ def main() -> int:
     encoded = [item for item in (encode(tokenizer, row, args.max_tokens) for row in train_rows) if item]
     print(f"Ejemplos de entrenamiento: {len(encoded)} de {len(train_rows)} (el resto supera {args.max_tokens} tokens)")
 
-    model = AutoModelForCausalLM.from_pretrained(args.base, torch_dtype=dtype).to("cuda")
+    model = AutoModelForCausalLM.from_pretrained(args.base, dtype=dtype).to("cuda")
     model.gradient_checkpointing_enable()
     model.enable_input_require_grads()
     model = get_peft_model(model, LoraConfig(r=args.rango, lora_alpha=args.rango * 2, lora_dropout=args.dropout,

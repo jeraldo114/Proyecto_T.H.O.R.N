@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { percent, gib, duration, eventMatches, appendSample } from '../src/state/model.js';
+import { percent, gib, duration, eventMatches, appendSample, databaseWarnings } from '../src/state/model.js';
 
 test('no convierte datos ausentes en porcentajes fabricados', () => {
   for (const value of [undefined, null, '25', NaN, Infinity, -1, 101]) assert.equal(percent(value), null);
@@ -22,4 +22,10 @@ test('filtros clasifican eventos observados', () => {
   assert.equal(eventMatches({ event_type: 'module.error' }, 'error'), true);
   assert.equal(eventMatches({ event_type: 'system.snapshot' }, 'sensor'), true);
   assert.equal(eventMatches({ event_type: 'system.snapshot' }, 'command'), false);
+});
+
+test('avisos de MySQL en palabras y sin códigos desconocidos', () => {
+  assert.deepEqual(databaseWarnings(['root_user', 'empty_password', 'otro']),
+    ['MySQL usa el usuario root', 'MySQL no tiene contraseña']);
+  assert.deepEqual(databaseWarnings(undefined), []);
 });

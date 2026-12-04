@@ -8,7 +8,7 @@ import { VoicePlayback } from './voice/voice-playback.js';
 import { ConversationLoop } from './voice/conversation.js';
 import { LazyConversationCapture } from './voice/conversation-loader.js';
 import { SpeechQueue, splitSpeech, takeSentence } from './voice/speech-queue.js';
-import { percent, gib, duration, appendSample, eventMatches, eventLabels } from './state/model.js';
+import { percent, gib, duration, appendSample, eventMatches, eventLabels, databaseWarnings } from './state/model.js';
 import { Globe, Search, BookOpen } from 'lucide';
 import { describeDiagnosis, networkIntent, renderNetwork, renderSources, topicFollowUp } from './network/network.js';
 import { SessionClient } from './state/session.js';
@@ -752,6 +752,10 @@ function renderVoice() {
   text('#voice-service-label', voice?.cloud ? 'VOZ / ELEVENLABS' : 'VOZ / LOCAL');
   text('#cap-voice-label', voice?.cloud ? 'Voz / nube' : 'Voz / local');
   text('#ai-policy', `${capabilities?.identity?.local_ai_only ? 'IA Y VOZ LOCALES · SIN CRÉDITOS' : 'PROVEEDORES SEGÚN CONFIGURACIÓN'}${capabilities?.storage?.encrypted ? ' · MEMORIA PROTEGIDA' : ''}`);
+  // Avisa en el HUD, no solo en el registro: la configuración de MySQL también es seguridad de Thorn.
+  const databaseRisks = databaseWarnings(capabilities?.storage?.warnings);
+  if (databaseRisks.length) text('#ai-policy', `${$('#ai-policy').textContent} · REVISA MYSQL`);
+  $('#ai-policy').title = databaseRisks.length ? `${databaseRisks.join('. ')}. Ver SECURITY.md.` : '';
   $('#voice-consent').closest('label').hidden = !voice?.cloud;
   text('#cap-voice', voice?.state === 'ready' ? 'Activa' : voice?.can_request ? 'Lista' : voice ? 'Sin activar' : '—');
   text('#voice-model', voice?.model || '—');

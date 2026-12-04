@@ -3,9 +3,11 @@
 #   .tools\entrenamiento\Scripts\python.exe -m pip install --require-hashes -r requirements-train.txt --index-url https://download.pytorch.org/whl/cu126 --extra-index-url https://pypi.org/simple
 # Thorn no importa estas librerias al ejecutarse; solo tools/train_interaction_model.py
 # y la opcion --local de tools/evaluate_interaction.py.
-torch==2.7.1+cu126
-transformers==4.53.2
-peft==0.16.0
-accelerate==1.9.0
-safetensors==0.5.3
+# Versiones sin avisos conocidos al 2026-12-04 (pip-audit); las anteriores tenian
+# fallos de deserializacion en transformers, torch y accelerate.
+torch==2.14.1+cu126
+transformers==5.26.0
+peft==0.22.0
+accelerate==1.16.0
+safetensors==0.8.0
 httpx

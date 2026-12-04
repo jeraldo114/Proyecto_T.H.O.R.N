@@ -104,6 +104,12 @@ El entrenamiento usa un entorno aparte: Thorn no importa PyTorch al ejecutarse.
 .\.venv\Scripts\python.exe tools\install_interaction_base.py
 ```
 
+Desde el 2026-12-04 el entorno usa torch 2.14.1, transformers 5.26 y peft 0.22,
+porque las versiones anteriores tenían fallos de deserialización (ver
+SECURITY.md). Para cambiar versiones se edita `requirements-train.in` y se
+regenera el archivo con hashes con `python tools/lock_train_requirements.py`,
+que no descarga las ruedas de PyTorch (pip-compile bajaba varios GB).
+
 - PyTorch 2.7.1 con CUDA 12.6 (~2,7 GB) más transformers, peft y accelerate.
 - `install_interaction_base.py` descarga Qwen2.5-0.5B-Instruct (Apache-2.0, ~1 GB) de
   una revisión fija de Hugging Face y verifica cada archivo (SHA-256 o hash de Git)

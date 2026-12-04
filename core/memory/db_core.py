@@ -44,6 +44,33 @@ def _obtener_configuracion_mysql() -> dict[str, Any]:
     }
 
 
+_HOSTS_LOCALES = {"localhost", "127.0.0.1", "::1"}
+_advertencias: list[str] = []
+
+
+def revisar_configuracion(config: dict[str, Any]) -> list[str]:
+    """Señala configuraciones débiles sin mirar ni registrar la contraseña.
+
+    NOTA DEL OPERADOR: la plantilla de XAMPP trae root sin contraseña. Funciona,
+    pero cualquier programa de la PC (o de la red, si MariaDB escucha fuera)
+    entra con todos los permisos. aiomysql además viaja sin TLS: un servidor
+    remoto vería la contraseña y las consultas en la red.
+    """
+    warnings = []
+    if config.get("user") == "root":
+        warnings.append("root_user")
+    if not config.get("password"):
+        warnings.append("empty_password")
+    if str(config.get("host", "")).strip("[]").lower() not in _HOSTS_LOCALES:
+        warnings.append("remote_host")
+    return warnings
+
+
+def advertencias_configuracion() -> list[str]:
+    """Advertencias de la última inicialización del pool; vacía si no hay base de datos."""
+    return list(_advertencias)
+
+
 async def inicializar_motor_datos(*, allow_pending: bool = False) -> aiomysql.Pool:
     """Inicializa y retorna el pool asincrono de conexiones MySQL."""
     global _pool
@@ -55,7 +82,11 @@ async def inicializar_motor_datos(*, allow_pending: bool = False) -> aiomysql.Po
             return _pool
         try:
             await asyncio.to_thread(_load_environment, allow_pending)
-            _pool = await aiomysql.create_pool(**_obtener_configuracion_mysql())
+            config = _obtener_configuracion_mysql()
+            _advertencias[:] = revisar_configuracion(config)
+            if _advertencias:
+                logger.warning("Configuracion MySQL mejorable: %s. Ver SECURITY.md.", ", ".join(_advertencias))
+            _pool = await aiomysql.create_pool(**config)
             logger.info("Pool MySQL inicializado correctamente.")
             return _pool
         except Exception:
