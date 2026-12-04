@@ -11,7 +11,7 @@ memoria...), para que cada carpeta responda a una sola pregunta.
 | Dominio | Backend (`core/`) | HUD (`frontend/src/`) |
 | --- | --- | --- |
 | Nucleo | `runtime.py`, `event_bus.py`, `events.py`, `services.py`, `native_worker.py`, `paths.py`, `version.py`, `loopback.py`, `logging_config.py` | `hud.js`, `hud.css` (entrada) |
-| Cerebro | `brain/`: modelo local, motor Ollama, personalidad, ordenes, coordinador de turnos, interaccion y preferencias | — |
+| Cerebro | `brain/`: modelo local, arranque de Ollama o del motor propio (`brain_host.py`), personalidad, ordenes, coordinador de turnos, interaccion y preferencias | — |
 | Voz | `voice/`: dictado Vosk y deteccion del nombre, texto para hablar, Piper, ElevenLabs opcional | `voice/`: conversacion, VAD, interrupcion, nombre, cola de voz, microfono y reproduccion |
 | Red | `network/`: sensor local, Internet de solo lectura, cliente HTTPS publico, mapas | `network/`: ordenes de red, diagnostico, fuentes y visor de mapas |
 | Memoria | `memory/`: pool MySQL, auditoria y conversaciones cifradas | — |
@@ -21,6 +21,9 @@ memoria...), para que cada carpeta responda a una sola pregunta.
 | Vision | — | `vision/`: camara, gestos y detector de manos |
 | Interfaz | — | `ui/`: escritorio, ventanas, paneles, nucleo 3D y estado del asistente |
 | Estado del HUD | — | `state/`: sesion, espacio de trabajo y formatos (no se llama `data/`: ese nombre esta reservado para datos privados y Git lo ignora) |
+
+El motor C++ vive fuera de `core/`, en `engine/` (`src/` y `tests/`); llama.cpp se
+descarga fijado en `engine/third_party/` y no entra en Git. Ver [Motor propio](MOTOR_PROPIO.md).
 
 `core/paths.py` se queda en la raiz de `core/`: calcula la carpeta del proyecto
 desde su propia ubicacion. La carpeta `data/` y los nombres internos «Bastion8»

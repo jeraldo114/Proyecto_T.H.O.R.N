@@ -1,4 +1,4 @@
-"""Cliente Ollama asincrono, restringido a loopback y sin herramientas ejecutables."""
+"""Cliente del motor de lenguaje (Ollama o thorn-engine), restringido a loopback y sin herramientas."""
 
 from __future__ import annotations
 
@@ -9,13 +9,14 @@ import os
 import re
 import time
 from collections.abc import Callable
+from urllib.parse import urlsplit
 
 import httpx
 
 from core.system.actions import CATALOG
 from core.memory.audit import AuditStore
 from core.brain.personality import system_prompt
-from core.brain.brain_host import LocalBrainHost
+from core.brain.brain_host import EngineHost, LocalBrainHost
 from core.loopback import validate_endpoint
 
 logger = logging.getLogger(__name__)
@@ -40,8 +41,16 @@ class LocalLanguageModel:
         if not re.fullmatch(r"[A-Za-z0-9_.:/-]{1,120}", model) or re.search(r"(?:^|[-/:])cloud(?:$|[:/])", model):
             raise ValueError("invalid_local_model")
         self.model, self.audit = model, audit
+        # NOTA DEL OPERADOR: «thorn» usa el motor C++ propio; «ollama», el anterior.
+        # Ambos hablan el mismo protocolo, así que el resto del cliente no cambia.
+        self.engine = os.getenv("THORN_BRAIN_ENGINE", "ollama")
+        if self.engine not in {"ollama", "thorn"}:
+            raise ValueError("invalid_brain_engine")
+        self.host: EngineHost | LocalBrainHost = (
+            EngineHost(port=urlsplit(endpoint).port or 11435) if self.engine == "thorn" else LocalBrainHost())
         self.client = httpx.AsyncClient(base_url=endpoint, trust_env=False, follow_redirects=False,
-                                       timeout=httpx.Timeout(60, connect=2), transport=transport)
+                                       timeout=httpx.Timeout(60, connect=2), transport=transport,
+                                       headers=self.host.headers())
         self.state = "unchecked"
         self._checked = float("-inf")
         self._probe_lock = asyncio.Lock()
@@ -51,11 +60,10 @@ class LocalLanguageModel:
         self.audit_errors = 0
         self.last_tokens: dict[str, int | None] | None = None
         self.endpoint = endpoint
-        self.host = LocalBrainHost()
 
     async def start(self) -> None:
         """Puede iniciar el motor ya instalado; no instala pesos ni consume APIs."""
-        if os.getenv("THORN_BRAIN_AUTOSTART", "0") == "1" and self.endpoint == "http://127.0.0.1:11434":
+        if os.getenv("THORN_BRAIN_AUTOSTART", "0") == "1" and self.endpoint == self.host.endpoint:
             # Un intento de arranque cuenta también para el intervalo de recuperación.
             self._last_recovery = time.monotonic()
             await self.host.start()
@@ -137,7 +145,7 @@ class LocalLanguageModel:
                 self.state = "ready" if local else "model_missing"
             except (httpx.HTTPError, TimeoutError, ValueError, RecursionError):
                 self.state = "engine_unavailable"
-            if (self.state == "engine_unavailable" and self.endpoint == "http://127.0.0.1:11434"
+            if (self.state == "engine_unavailable" and self.endpoint == self.host.endpoint
                     and os.getenv("THORN_BRAIN_AUTOSTART", "0") == "1"
                     and time.monotonic() - self._last_recovery >= 60):
                 self._last_recovery = time.monotonic()

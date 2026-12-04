@@ -10,6 +10,9 @@
 *.mjs text eol=lf
 *.css text eol=lf
 *.html text eol=lf
+*.cpp text eol=lf
+*.h text eol=lf
+CMakeLists.txt text eol=lf
 *.json text eol=lf
 .githooks/* text eol=lf
 .env.example text eol=lf

@@ -55,6 +55,10 @@ integraciones opcionales con ElevenLabs y Brave, que quedan bloqueadas mientras
 La [guía de autonomía local](docs/AUTONOMIA_LOCAL.md) explica la instalación y
 la procedencia de cada motor.
 
+También estoy construyendo **thorn-engine**, un motor propio en C++ sobre llama.cpp
+que sirve los mismos modelos sin Ollama. Da las mismas respuestas y, con la GPU
+(Vulkan), responde prácticamente igual de rápido. Está en [Motor propio](docs/MOTOR_PROPIO.md).
+
 ## Si quieres probarlo
 
 Estos pasos están pensados para Windows y PowerShell. Uso **Python 3.12** y

@@ -28,6 +28,7 @@ import argparse
 from collections import defaultdict
 import json
 import math
+import os
 from pathlib import Path
 import random
 import sys
@@ -114,7 +115,10 @@ class OllamaDecider:
     def __init__(self, model: str, endpoint: str, examples: list[dict[str, object]] | None = None,
                  *, trained: bool = False) -> None:
         self.model, self.trained = model, trained
-        self.client = httpx.Client(base_url=validate_endpoint(endpoint), trust_env=False, timeout=120)
+        # Con el motor propio (thorn-engine) el token se toma del entorno; Ollama no lo necesita.
+        token = os.environ.get("THORN_ENGINE_TOKEN", "")
+        self.client = httpx.Client(base_url=validate_endpoint(endpoint), trust_env=False, timeout=120,
+                                   headers={"Authorization": f"Bearer {token}"} if token else None)
         self.shots: list[dict[str, str]] = []
         for row in examples or []:
             self.shots += [{"role": "user", "content": row["text"]},

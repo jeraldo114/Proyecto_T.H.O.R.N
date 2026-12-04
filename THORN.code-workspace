@@ -10,7 +10,8 @@
     { "name": "07 - Documentacion", "path": "docs" },
     { "name": "08 - Perfil de IA", "path": "models" },
     { "name": "09 - GitHub y CI", "path": ".github" },
-    { "name": "10 - Hooks de Git", "path": ".githooks" }
+    { "name": "10 - Hooks de Git", "path": ".githooks" },
+    { "name": "11 - Motor C++", "path": "engine" }
   ],
   "settings": {
     "window.title": "${dirty}${activeEditorShort}${separator}T.H.O.R.N | Bastion 9${separator}${appName}",
@@ -182,6 +183,37 @@
         "problemMatcher": []
       },
       {
+        "label": "THORN: descargar llama.cpp para el motor",
+        "detail": "Clona llama.cpp b12048 en engine/third_party y comprueba el commit fijado. Solo la primera vez.",
+        "type": "process",
+        "command": "${workspaceFolder:00 - Inicio}/.venv/bin/python",
+        "windows": { "command": "${workspaceFolder:00 - Inicio}/.venv/Scripts/python.exe" },
+        "args": ["tools/fetch_llama_cpp.py"],
+        "options": { "cwd": "${workspaceFolder:00 - Inicio}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "THORN: compilar motor C++",
+        "detail": "Compila thorn-engine con GPU (Vulkan) o solo CPU, con MSVC o gcc, y corre sus pruebas.",
+        "type": "process",
+        "command": "${workspaceFolder:00 - Inicio}/.venv/bin/python",
+        "windows": { "command": "${workspaceFolder:00 - Inicio}/.venv/Scripts/python.exe" },
+        "args": ["tools/build_engine.py", "--gpu", "${input:gpuMotor}"],
+        "options": { "cwd": "${workspaceFolder:00 - Inicio}" },
+        "group": "build",
+        "problemMatcher": ["$msCompile", "$gcc"]
+      },
+      {
+        "label": "THORN: ver modelos del motor",
+        "detail": "Lista .models/engine-models.json y avisa si falta algun archivo GGUF.",
+        "type": "process",
+        "command": "${workspaceFolder:00 - Inicio}/.venv/bin/python",
+        "windows": { "command": "${workspaceFolder:00 - Inicio}/.venv/Scripts/python.exe" },
+        "args": ["tools/engine_models.py", "list"],
+        "options": { "cwd": "${workspaceFolder:00 - Inicio}" },
+        "problemMatcher": []
+      },
+      {
         "label": "THORN: evaluar ordenes",
         "detail": "Clasifica las frases de tests/fixtures/intent_cases.json y mide la latencia del reconocedor.",
         "type": "process",
@@ -267,6 +299,13 @@
       }
     ],
     "inputs": [
+      {
+        "id": "gpuMotor",
+        "type": "pickString",
+        "description": "Aceleracion del motor (vulkan necesita el Vulkan SDK instalado)",
+        "options": ["vulkan", "cpu"],
+        "default": "vulkan"
+      },
       {
         "id": "manifiestoNombre",
         "type": "promptString",

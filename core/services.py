@@ -37,7 +37,8 @@ class AssistantServices:
         self.alerts = AlertEngine(runtime.bus, self.audit, max_gap=max(5, sensor_interval * 3))
         self.actions = ActionController(self.audit)
         self.language = LocalLanguageModel(
-            self.audit, endpoint=os.getenv("THORN_LLM_URL", "http://127.0.0.1:11434"),
+            self.audit, endpoint=os.getenv("THORN_LLM_URL") or (
+                "http://127.0.0.1:11435" if os.getenv("THORN_BRAIN_ENGINE") == "thorn" else "http://127.0.0.1:11434"),
             model=os.getenv("THORN_LLM_MODEL", MODEL_PROFILE),
         )
         self.local_ai_only = os.getenv("THORN_LOCAL_AI_ONLY", "1") != "0"
